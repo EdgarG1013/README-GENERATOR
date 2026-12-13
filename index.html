@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Genera, edita y personaliza el README de tu perfil de GitHub y descárgalo como carpeta lista para subir.">
+  <meta name="theme-color" content="#0a0c10">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <title>README Generator · Estudio de perfiles</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+
+  <header class="topbar">
+    <a class="brand" href="./">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="brand-name">readme<span>/generator</span></span>
+    </a>
+    <nav class="topbar-actions">
+      <a href="https://readme-stats-two-rouge.vercel.app/" target="_blank" rel="noopener" class="star-btn subtle">
+        <span>readme/stats</span>
+        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 3h7v7M13 3L4 12"/></svg>
+      </a>
+      <button type="button" class="btn primary small" id="top-download">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M2.5 13.5h11"/></svg>
+        Descargar
+      </button>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <p class="eyebrow">Generador de README para tu perfil</p>
+    <h1>Tu perfil de GitHub,<br><em>listo para subir.</em></h1>
+
+    <form class="user-field" id="user-form" autocomplete="off">
+      <label for="username" class="visually-hidden">Usuario de GitHub</label>
+      <span class="user-prefix" aria-hidden="true">github.com/</span>
+      <input type="text" id="username" placeholder="tu-usuario" spellcheck="false" autocapitalize="off" maxlength="39" />
+      <button type="submit" class="btn primary" id="go-btn">
+        Cargar perfil
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </button>
+    </form>
+    <p class="hint">Rellenamos tu nombre, bio y redes desde tu perfil público. Todo se guarda solo en este navegador.</p>
+
+    <ul class="hero-meta" aria-label="Qué incluye">
+      <li><b>4</b> tarjetas de readme/stats</li>
+      <li><b>3.600+</b> íconos de Dashboard Icons</li>
+      <li><b>.zip</b> listo para tu repositorio</li>
+    </ul>
+  </section>
+
+  <main class="workspace">
+    <!-- ============ Resultado ============ -->
+    <div class="stage">
+      <div class="stage-tabs">
+        <span class="step-label"><b class="live-dot"></b> Resultado</span>
+        <div class="tabs" role="tablist" aria-label="Vista">
+          <button class="tab active" role="tab" aria-selected="true" data-view="preview">Vista previa</button>
+          <button class="tab" role="tab" aria-selected="false" data-view="markdown">Markdown</button>
+        </div>
+      </div>
+
+      <section class="preview-card" id="preview-card" data-bg="dark" aria-label="Vista previa del README">
+        <div class="preview-toolbar">
+          <span class="status" id="status" data-state="idle">Sin usuario</span>
+          <div class="toolbar-right">
+            <button type="button" class="btn ghost tiny" id="copy-md" title="Copiar Markdown">
+              <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="5" y="5" width="9" height="9" rx="2"/><path d="M11 5V3.5A1.5 1.5 0 0 0 9.5 2h-6A1.5 1.5 0 0 0 2 3.5v6A1.5 1.5 0 0 0 3.5 11H5"/></svg>
+              <span>Copiar</span>
+            </button>
+            <div class="bg-switch" role="group" aria-label="Tema de GitHub en la vista previa">
+              <button type="button" class="bg-opt active" data-bg="dark">Oscuro</button>
+              <button type="button" class="bg-opt" data-bg="light">Claro</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="preview-scroll" id="preview-scroll">
+          <article class="gh-frame" id="gh-frame">
+            <header class="gh-head">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 1.75A.75.75 0 0 1 .75 1h4.253c1.227 0 2.317.59 3 1.501A3.743 3.743 0 0 1 11.006 1h4.245a.75.75 0 0 1 .75.75v10.5a.75.75 0 0 1-.75.75h-4.507a2.25 2.25 0 0 0-1.591.659l-.622.621a.75.75 0 0 1-1.06 0l-.622-.621A2.25 2.25 0 0 0 5.258 13H.75a.75.75 0 0 1-.75-.75Zm7.251 10.324.004-5.073-.002-2.253A2.25 2.25 0 0 0 5.003 2.5H1.5v9h3.757a3.75 3.75 0 0 1 1.994.574ZM8.755 4.75l-.004 7.322a3.752 3.752 0 0 1 1.992-.572H14.5v-9h-3.495a2.25 2.25 0 0 0-2.25 2.25Z"/></svg>
+              <span class="gh-file" id="gh-file">README.md</span>
+            </header>
+            <div class="markdown-body" id="md-root"></div>
+          </article>
+        </div>
+
+        <div class="code-view" id="code-view" hidden>
+          <pre><code id="md-code"></code></pre>
+        </div>
+      </section>
+      <p class="stage-hint">Haz clic en una parte de la vista previa para editarla. <kbd>Ctrl</kbd> + clic abre los enlaces.</p>
+    </div>
+
+    <!-- ============ Controles ============ -->
+    <aside class="controls">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step-label"><b>01</b> Plantilla</span>
+          <div class="segmented mini" id="lang-switch" role="radiogroup" aria-label="Idioma del contenido de ejemplo">
+            <button type="button" role="radio" data-lang="es" title="Textos de ejemplo en español">ES</button>
+            <button type="button" role="radio" data-lang="en" title="Example texts in English">EN</button>
+          </div>
+        </div>
+        <div class="templates" id="templates"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step-label"><b>02</b> Secciones</span>
+          <span class="count-pill" id="section-count">0</span>
+        </div>
+        <div class="block-list" id="block-list" aria-label="Secciones del README"></div>
+        <div class="add-wrap">
+          <button type="button" class="btn ghost add-btn" id="add-btn" aria-haspopup="true" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 3v10M3 8h10"/></svg>
+            Añadir sección
+          </button>
+          <div class="add-menu" id="add-menu" role="menu" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel" id="editor-panel">
+        <div class="panel-head">
+          <span class="step-label"><b>03</b> Editar</span>
+          <span class="theme-current" id="editor-type">—</span>
+        </div>
+        <div class="editor-actions" id="editor-actions"></div>
+        <div class="editor-body" id="editor-body"></div>
+      </section>
+
+      <section class="panel" id="export-panel">
+        <div class="panel-head">
+          <span class="step-label"><b>04</b> Exportar</span>
+        </div>
+
+        <div class="text-field">
+          <label for="folder-name">Nombre de la carpeta</label>
+          <input type="text" id="folder-name" class="mono" placeholder="mi-readme" spellcheck="false" maxlength="60" />
+        </div>
+        <label class="switch"><input type="checkbox" id="embed-icons" /><span>Guardar los íconos dentro de la carpeta</span></label>
+        <p class="field-hint" id="embed-hint"></p>
+
+        <div class="tree" id="file-tree" aria-label="Contenido de la carpeta"></div>
+
+        <button type="button" class="btn primary block" id="download-zip">
+          <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v8M4.5 7L8 10.5 11.5 7M2.5 13.5h11"/></svg>
+          <span>Descargar carpeta (.zip)</span>
+        </button>
+        <div class="row-buttons even">
+          <button type="button" class="btn ghost small" id="copy-md-2">Copiar Markdown</button>
+          <button type="button" class="btn ghost small" id="download-md">Solo README.md</button>
+        </div>
+
+        <details class="howto">
+          <summary>¿Cómo lo subo a GitHub?</summary>
+          <ol>
+            <li>Crea un repositorio público llamado <b class="mono" id="howto-repo">tu-usuario</b> (igual que tu usuario). GitHub lo mostrará en tu perfil.</li>
+            <li>Descomprime el .zip y, en el repositorio, usa <b>Add file → Upload files</b> para arrastrar <i>el contenido</i> de la carpeta.</li>
+            <li>Confirma el commit. Las tarjetas de estadísticas se actualizan solas.</li>
+          </ol>
+        </details>
+
+        <div class="config-links">
+          <button type="button" class="link-btn" id="export-config">Guardar configuración</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="link-btn" id="import-config">Cargar configuración</button>
+          <span aria-hidden="true">·</span>
+          <button type="button" class="link-btn" id="reset-all">Empezar de nuevo</button>
+          <input type="file" id="config-file" accept="application/json,.json" hidden />
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <footer>
+    <span>Tarjetas por</span>
+    <a href="https://github.com/EdgarG1013/README-STATS" target="_blank" rel="noopener">readme/stats</a>
+    <span aria-hidden="true">·</span>
+    <span>Íconos por</span>
+    <a href="https://dashboardicons.com/" target="_blank" rel="noopener">Dashboard Icons</a>
+    <span aria-hidden="true">·</span>
+    <a href="https://github.com/markedjs/marked" target="_blank" rel="noopener">marked</a>
+  </footer>
+
+  <!-- Selector de íconos -->
+  <dialog class="picker" id="icon-picker" aria-labelledby="picker-title">
+    <div class="picker-head">
+      <div>
+        <h2 id="picker-title">Elegir íconos</h2>
+        <p class="picker-sub"><span id="picker-total">3.600+</span> íconos de <a href="https://dashboardicons.com/" target="_blank" rel="noopener">dashboardicons.com</a></p>
+      </div>
+      <button type="button" class="icon-btn" data-close aria-label="Cerrar">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <div class="search">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg>
+      <input type="search" id="picker-search" placeholder="Busca por nombre o alias: react, postgres, discord…" aria-label="Buscar ícono" />
+    </div>
+    <div class="picker-cats" id="picker-cats"></div>
+    <div class="picker-grid" id="picker-grid"></div>
+    <div class="picker-foot" id="picker-foot">
+      <span id="picker-count">0 seleccionados</span>
+      <div class="picker-foot-actions">
+        <button type="button" class="btn ghost small" id="picker-clear">Limpiar</button>
+        <button type="button" class="btn primary small" id="picker-done">Listo</button>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-action" hidden></button></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" integrity="sha384-/TQbtLCAerC3jgaim+N78RZSDYV7ryeoBCVqTuzRrFec2akfBkHS7ACQ3PQhvMVi" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" integrity="sha384-+VfUPEb0PdtChMwmBcBmykRMDd+v6D/oFmB3rZM/puCMDYcIvF968OimRh4KQY9a" crossorigin="anonymous"></script>
+  <script src="js/zip.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/icons.js"></script>
+  <script src="js/blocks.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
