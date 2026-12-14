@@ -26,6 +26,9 @@
     file: '<path d="M4 1.5h5L12.5 5v9.5h-8.5zM9 1.5V5h3.5"/>',
     image: '<rect x="2" y="2.5" width="12" height="11" rx="1.5"/><circle cx="6" cy="6.5" r="1.2"/><path d="M14 11l-3.5-3.5L4 13.5"/>',
     check: '<path d="M3 8.5l3 3 7-7"/>',
+    edit: '<path d="M10.8 2.7l2.5 2.5L5.6 12.9 2.5 13.5l.6-3.1z"/><path d="M9.3 4.2l2.5 2.5"/>',
+    expand: '<path d="M9.5 2.5h4v4M13.5 2.5L9.2 6.8M6.5 13.5h-4v-4M2.5 13.5l4.3-4.3"/>',
+    collapse: '<path d="M13.5 6.5h-4v-4M9.5 6.5l4-4M2.5 9.5h4v4M6.5 9.5l-4 4"/>',
     github: '',
     // Tipos de sección
     header: '<path d="M3 3v10M10 3v10M3 8h7M13 6.5V13"/>',

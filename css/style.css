@@ -576,6 +576,12 @@ kbd {
 .block-row.dragging, .list-row.dragging, .icon-chip.dragging { opacity: 0.35; border-style: dashed; }
 .block-row .icon-btn { width: 26px; height: 26px; opacity: 0; }
 .block-row:hover .icon-btn, .block-row:focus-within .icon-btn, .block-row.selected .icon-btn, .block-row.is-hidden .row-eye { opacity: 1; }
+.block-row .row-edit {
+  opacity: 1; margin-left: 2px;
+  border-color: var(--line); background: var(--surface-2); color: var(--text-dim);
+}
+.block-row .row-edit:hover, .block-row.selected .row-edit { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+body.editing .block-row.selected { border-color: var(--accent); }
 
 .row-handle {
   display: grid; place-items: center; flex: none;
@@ -626,21 +632,81 @@ kbd {
 .add-item:hover .block-icon { color: var(--accent); background: var(--accent-soft); }
 .add-item small { white-space: normal; font-family: var(--font-display); font-size: 11.5px; }
 
-/* ---------- 03 Editor ---------- */
+/* ---------- Editor flotante ---------- */
 
-.editor-actions { display: flex; align-items: center; gap: 2px; margin-top: -6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+/* No es modal: la vista previa sigue visible y clicable para cambiar de sección. */
+.editor-drawer {
+  position: fixed; top: 16px; right: 16px; bottom: 16px; z-index: 40;
+  width: min(500px, calc(100vw - 32px));
+  display: flex; flex-direction: column;
+  border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 32px 80px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+  visibility: hidden; opacity: 0;
+  transform: translateX(calc(100% + 32px));
+  transition: transform 0.32s var(--ease), opacity 0.2s, width 0.28s var(--ease), visibility 0s linear 0.32s;
+}
+.editor-drawer.open {
+  visibility: visible; opacity: 1; transform: none;
+  transition: transform 0.32s var(--ease), opacity 0.2s, width 0.28s var(--ease), visibility 0s;
+}
+.editor-drawer.wide { width: min(780px, calc(100vw - 32px)); }
+
+.drawer-head {
+  flex: none;
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 12px 14px 16px;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(180deg, var(--surface-2), var(--surface));
+}
+.block-icon.lg { width: 38px; height: 38px; border-radius: 10px; color: var(--accent); background: var(--accent-soft); }
+.drawer-title { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.drawer-title h2 {
+  font-size: 19px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.drawer-title h2:focus { outline: none; }
+
+.editor-actions {
+  flex: none;
+  display: flex; align-items: center; gap: 2px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
 .editor-actions:empty { display: none; }
 .editor-actions .spacer { flex: 1; }
 
-.editor-body { display: flex; flex-direction: column; gap: 14px; animation: rise 0.3s var(--ease); }
-
-.editor-empty {
-  display: flex; flex-direction: column; align-items: center; gap: 8px;
-  padding: 24px 12px; text-align: center;
-  border: 1px dashed var(--line); border-radius: var(--r-md);
-  font-size: 13px; color: var(--text-faint);
+.editor-body {
+  flex: 1; min-height: 0;
+  display: flex; flex-direction: column; gap: 16px;
+  padding: 18px 18px 24px;
+  overflow-y: auto; overscroll-behavior: contain;
+  scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent;
 }
-.editor-empty span { color: var(--accent); }
+/* Los hijos no deben encogerse: el cuerpo es el que hace scroll (si no, la cuadrícula de temas colapsa). */
+.editor-body > * { flex-shrink: 0; }
+.editor-drawer.open .editor-body > * { animation: rise 0.35s var(--ease) both; }
+
+.drawer-foot {
+  flex: none;
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--line); background: var(--surface-2);
+}
+.drawer-note {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--font-mono); font-size: 11.5px; color: var(--text-faint);
+}
+.drawer-note i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+
+/* Con más espacio, los controles respiran */
+.editor-drawer .theme-grid { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); max-height: 260px; }
+.editor-drawer .text-field textarea { min-height: 110px; }
+.editor-drawer.wide .text-field textarea.mono { min-height: 360px; }
+.editor-drawer .platforms { grid-template-columns: repeat(auto-fill, minmax(38px, 1fr)); }
+.editor-drawer.wide .switches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .subhead {
   display: flex; align-items: center; justify-content: space-between; gap: 8px;
@@ -1048,7 +1114,6 @@ footer a:hover { color: var(--accent); }
 .controls > .panel:nth-child(1) { animation-delay: 0.28s; }
 .controls > .panel:nth-child(2) { animation-delay: 0.33s; }
 .controls > .panel:nth-child(3) { animation-delay: 0.38s; }
-.controls > .panel:nth-child(4) { animation-delay: 0.43s; }
 
 /* ---------- Responsive ---------- */
 
@@ -1074,6 +1139,23 @@ footer a:hover { color: var(--accent); }
   .preview-card { height: 68vh; }
   .preview-toolbar { flex-wrap: wrap; }
   .toolbar-right { width: 100%; justify-content: space-between; }
+
+  /* En móvil el editor es una hoja inferior */
+  .editor-drawer, .editor-drawer.wide {
+    top: auto; left: 0; right: 0; bottom: 0;
+    width: 100%; height: 88vh; height: 88dvh;
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    border-bottom: none;
+    transform: translateY(100%);
+  }
+  .editor-drawer.open { transform: none; }
+  .drawer-head { position: relative; padding-top: 20px; }
+  .drawer-head::before {
+    content: ""; position: absolute; top: 7px; left: 50%; transform: translateX(-50%);
+    width: 36px; height: 4px; border-radius: 4px; background: var(--line-strong);
+  }
+  #drawer-expand { display: none; }
+  .editor-body { padding: 16px 16px 24px; }
 }
 
 @media (max-width: 480px) {

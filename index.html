@@ -126,18 +126,9 @@
         </div>
       </section>
 
-      <section class="panel" id="editor-panel">
-        <div class="panel-head">
-          <span class="step-label"><b>03</b> Editar</span>
-          <span class="theme-current" id="editor-type">—</span>
-        </div>
-        <div class="editor-actions" id="editor-actions"></div>
-        <div class="editor-body" id="editor-body"></div>
-      </section>
-
       <section class="panel" id="export-panel">
         <div class="panel-head">
-          <span class="step-label"><b>04</b> Exportar</span>
+          <span class="step-label"><b>03</b> Exportar</span>
         </div>
 
         <div class="text-field">
@@ -214,6 +205,27 @@
       </div>
     </div>
   </dialog>
+
+  <!-- Editor flotante de la sección seleccionada -->
+  <aside class="editor-drawer" id="editor-panel" aria-labelledby="editor-title" inert>
+    <div class="drawer-head">
+      <span class="block-icon lg" id="editor-icon" aria-hidden="true"></span>
+      <div class="drawer-title">
+        <span class="step-label"><b>Editar</b> sección</span>
+        <h2 id="editor-title" tabindex="-1">—</h2>
+      </div>
+      <button type="button" class="icon-btn" id="drawer-expand" aria-pressed="false" title="Ampliar editor" aria-label="Ampliar editor"></button>
+      <button type="button" class="icon-btn" data-drawer-close title="Cerrar (Esc)" aria-label="Cerrar editor">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+      </button>
+    </div>
+    <div class="editor-actions" id="editor-actions"></div>
+    <div class="editor-body" id="editor-body"></div>
+    <div class="drawer-foot">
+      <span class="drawer-note"><i aria-hidden="true"></i>Los cambios se aplican en vivo</span>
+      <button type="button" class="btn primary small" data-drawer-close>Listo</button>
+    </div>
+  </aside>
 
   <div class="toast" id="toast" role="status" aria-live="polite"><span id="toast-text"></span><button type="button" id="toast-action" hidden></button></div>
 

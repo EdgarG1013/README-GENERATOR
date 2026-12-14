@@ -19,6 +19,7 @@
 | | |
 | --- | --- |
 | **Editor por secciones** | Encabezado, Sobre mí, Tecnologías, Estadísticas, Proyectos, Redes, Markdown libre y Separador. Reordénalas arrastrando, ocúltalas o duplícalas. |
+| **Editor flotante** | Un panel amplio que se abre desde ✏️ o al hacer clic en la vista previa, sin taparla. Se puede ampliar para textos largos y se cierra con `Esc`. En móvil es una hoja inferior. |
 | **Vista previa fiel a GitHub** | Renderizado en vivo dentro de un marco de GitHub, con tema claro y oscuro. Haz clic en cualquier parte para editarla. |
 | **Tarjetas de [readme/stats](https://github.com/EdgarG1013/README-STATS)** | Stats, lenguajes, racha y actividad con más de 100 temas, 6 idiomas y todas las opciones de la API. |
 | **3.600+ íconos** | Buscador de [Dashboard Icons](https://dashboardicons.com/) por nombre, alias o categoría. Los íconos con variante clara se adaptan solos al tema de GitHub con `<picture>`. |
@@ -32,7 +33,7 @@
 ## Uso
 
 1. Escribe tu usuario de GitHub y pulsa **Cargar perfil**.
-2. Elige una **plantilla** y edita cada **sección** desde el panel derecho.
+2. Elige una **plantilla** y edita cada **sección** con ✏️ o haciendo clic sobre ella en la vista previa.
 3. Añade íconos con **Buscar íconos** y personaliza las tarjetas de estadísticas.
 4. Pulsa **Descargar carpeta (.zip)**.
 5. Crea un repositorio público con el mismo nombre que tu usuario (`usuario/usuario`), descomprime el .zip y sube su contenido con **Add file → Upload files**.

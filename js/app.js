@@ -34,7 +34,9 @@ document.addEventListener("DOMContentLoaded", () => {
     addBtn: $("add-btn"),
     addMenu: $("add-menu"),
     editorPanel: $("editor-panel"),
-    editorType: $("editor-type"),
+    editorTitle: $("editor-title"),
+    editorIcon: $("editor-icon"),
+    drawerExpand: $("drawer-expand"),
     editorActions: $("editor-actions"),
     editorBody: $("editor-body"),
     folderName: $("folder-name"),
@@ -373,12 +375,12 @@ document.addEventListener("DOMContentLoaded", () => {
           role: "button",
           "aria-pressed": String(block.id === state.selectedId),
           "aria-label": `${def.label}${block.hidden ? " (oculta)" : ""}`,
-          onclick: () => select(block.id),
+          onclick: () => openEditor(block.id, { returnFocus: row }),
           onkeydown: (e) => {
             if (e.target !== row) return;
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              select(block.id);
+              openEditor(block.id, { returnFocus: row });
             } else if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) {
               e.preventDefault();
               moveBlock(block.id, e.key === "ArrowUp" ? -1 : 1);
@@ -394,6 +396,7 @@ document.addEventListener("DOMContentLoaded", () => {
           ),
           iconButton(block.hidden ? "eyeOff" : "eye", block.hidden ? "Mostrar sección" : "Ocultar sección", () => toggleHidden(block.id), "row-eye"),
           iconButton("trash", "Eliminar sección", () => removeBlock(block.id), "danger"),
+          iconButton("edit", `Editar ${def.label}`, () => openEditor(block.id, { returnFocus: row }), "row-edit"),
         );
         row.style.setProperty("--i", index);
         return row;
@@ -466,7 +469,10 @@ document.addEventListener("DOMContentLoaded", () => {
     if (index < 0) return;
     pushHistory();
     const [removed] = state.blocks.splice(index, 1);
-    if (state.selectedId === id) state.selectedId = state.blocks[Math.min(index, state.blocks.length - 1)]?.id || null;
+    if (state.selectedId === id) {
+      state.selectedId = state.blocks[Math.min(index, state.blocks.length - 1)]?.id || null;
+      closeEditor({ restoreFocus: false }); // no saltar a editar otra sección sin pedirlo
+    }
     markEdited();
     renderAll();
     save();
@@ -493,12 +499,53 @@ document.addEventListener("DOMContentLoaded", () => {
     markEdited();
     renderAll();
     save();
-    requestAnimationFrame(() => {
-      el.editorPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      const node = el.mdRoot.querySelector(`.md-block[data-block="${block.id}"]`);
-      if (node) scrollPreviewTo(node);
-    });
+    requestAnimationFrame(() => openEditor(block.id, { returnFocus: el.addBtn }));
   }
+
+  // ---------- Editor flotante ----------
+  let returnFocusTo = null;
+  const isEditorOpen = () => el.editorPanel.classList.contains("open");
+
+  function openEditor(id, { returnFocus = null, scroll = true } = {}) {
+    if (!state.blocks.some((b) => b.id === id)) return;
+    const wasOpen = isEditorOpen();
+    select(id, { scroll });
+    if (returnFocus) returnFocusTo = returnFocus;
+    if (!wasOpen) {
+      renderEditor();
+      el.editorPanel.inert = false;
+      el.editorPanel.classList.add("open");
+      document.body.classList.add("editing");
+      el.editorBody.scrollTop = 0;
+    }
+    // El foco va al título (no a un campo) para no abrir el teclado en móvil.
+    requestAnimationFrame(() => el.editorTitle.focus({ preventScroll: true }));
+  }
+
+  function closeEditor({ restoreFocus = true } = {}) {
+    if (!isEditorOpen()) return;
+    el.editorPanel.classList.remove("open");
+    el.editorPanel.inert = true;
+    document.body.classList.remove("editing");
+    if (restoreFocus && returnFocusTo?.isConnected) returnFocusTo.focus({ preventScroll: true });
+    else if (restoreFocus && state.selectedId) el.blockList.querySelector(`[data-sort="${state.selectedId}"]`)?.focus({ preventScroll: true });
+    returnFocusTo = null;
+  }
+
+  function setExpanded(on) {
+    el.editorPanel.classList.toggle("wide", on);
+    el.drawerExpand.setAttribute("aria-pressed", String(on));
+    el.drawerExpand.title = on ? "Reducir editor" : "Ampliar editor";
+    el.drawerExpand.setAttribute("aria-label", el.drawerExpand.title);
+    el.drawerExpand.innerHTML = svg(on ? "collapse" : "expand");
+    try { localStorage.setItem("rg:editor-wide", on ? "1" : "0"); } catch {}
+  }
+
+  el.editorPanel.querySelectorAll("[data-drawer-close]").forEach((b) => b.addEventListener("click", () => closeEditor()));
+  el.drawerExpand.addEventListener("click", () => setExpanded(!el.editorPanel.classList.contains("wide")));
+  let wideSaved = false;
+  try { wideSaved = localStorage.getItem("rg:editor-wide") === "1"; } catch {}
+  setExpanded(wideSaved);
 
   function duplicateBlock(id) {
     const index = state.blocks.findIndex((b) => b.id === id);
@@ -568,6 +615,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const items = [...el.addMenu.querySelectorAll("button")];
     const i = items.indexOf(document.activeElement);
     if (e.key === "Escape") {
+      e.stopPropagation();
       closeAddMenu();
       el.addBtn.focus();
     } else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
@@ -649,21 +697,21 @@ document.addEventListener("DOMContentLoaded", () => {
     const block = selected();
     renderEditorActions();
     if (!block) {
-      el.editorType.textContent = "—";
-      el.editorBody.replaceChildren(
-        h("div", { class: "editor-empty" },
-          h("span", { html: svg("sparkle", 18) }),
-          h("p", null, "Selecciona una sección de la lista o haz clic en la vista previa para editarla."),
-        ),
-      );
+      closeEditor({ restoreFocus: false });
+      el.editorTitle.textContent = "—";
+      el.editorIcon.innerHTML = "";
+      el.editorBody.replaceChildren();
       return;
     }
     const focusedIndex = keepScroll ? [...el.editorBody.querySelectorAll("input, textarea")].indexOf(document.activeElement) : -1;
-    el.editorType.textContent = BLOCKS[block.type].label;
+    const scrollTop = el.editorBody.scrollTop;
+    el.editorTitle.textContent = BLOCKS[block.type].label;
+    el.editorIcon.innerHTML = svg(block.type, 18);
     const nodes = BLOCKS[block.type].editor(block.data, editorCtx(block)).filter(Boolean);
     el.editorBody.replaceChildren(...nodes);
     if (block.hidden) el.editorBody.prepend(h("div", { class: "notice" }, "Esta sección está oculta y no se incluirá en el README."));
-    if (focusedIndex >= 0) el.editorBody.querySelectorAll("input, textarea")[focusedIndex]?.focus();
+    el.editorBody.scrollTop = keepScroll ? scrollTop : 0;
+    if (focusedIndex >= 0) el.editorBody.querySelectorAll("input, textarea")[focusedIndex]?.focus({ preventScroll: true });
   }
 
   // ---------- Exportar ----------
@@ -970,13 +1018,18 @@ document.addEventListener("DOMContentLoaded", () => {
     const link = e.target.closest("a");
     if (link && !(e.ctrlKey || e.metaKey)) e.preventDefault();
     if (link && (e.ctrlKey || e.metaKey)) return;
-    select(node.dataset.block, { scroll: false });
-    if (window.matchMedia("(max-width: 980px)").matches) el.editorPanel.scrollIntoView({ behavior: "smooth", block: "start" });
+    openEditor(node.dataset.block, { scroll: false });
   });
 
   // Atajos
   document.addEventListener("keydown", (e) => {
     const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName);
+    // Esc cierra el editor (el selector de íconos y el menú gestionan su propio Esc).
+    if (e.key === "Escape" && isEditorOpen() && !document.querySelector("dialog[open]") && el.addMenu.hidden) {
+      e.preventDefault();
+      closeEditor();
+      return;
+    }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey && !typing && !document.querySelector("dialog[open]")) {
       e.preventDefault();
       undo();
