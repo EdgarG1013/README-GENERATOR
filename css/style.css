@@ -225,6 +225,22 @@ kbd {
   grid-template-areas: "stage controls";
   gap: 16px 24px;
   align-items: start;
+  transition: grid-template-columns 0.32s var(--ease);
+}
+
+/* Escritorio con el editor abierto: los paneles se ocultan y su columna toma el ancho del editor,
+   que se coloca justo encima (alineado con la vista previa). */
+@media (min-width: 981px) {
+  body { --drawer-w: 500px; }
+  body.editor-wide { --drawer-w: min(780px, 56vw); }
+  body.editing .workspace { grid-template-columns: minmax(0, 1fr) var(--drawer-w); }
+  .controls { transition: opacity 0.25s 0.1s, visibility 0s; }
+  body.editing .controls {
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity 0.15s, visibility 0s linear 0.15s;
+  }
+  /* `body` sube la especificidad sobre las reglas base del editor, definidas más abajo */
+  body .editor-drawer, body .editor-drawer.wide { right: var(--drawer-right, 16px); width: var(--drawer-w); }
 }
 
 /* Desktop: el README queda fijo a la vista mientras se desplazan los paneles de edición. */

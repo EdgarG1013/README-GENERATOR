@@ -505,6 +505,18 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------- Editor flotante ----------
   let returnFocusTo = null;
   const isEditorOpen = () => el.editorPanel.classList.contains("open");
+  const workspace = document.querySelector(".workspace");
+  const desktopMq = window.matchMedia("(min-width: 981px)");
+
+  /** En escritorio el editor ocupa exactamente la columna de los paneles (que se ocultan). */
+  function placeDrawer() {
+    if (!desktopMq.matches) return el.editorPanel.style.removeProperty("--drawer-right");
+    const rect = workspace.getBoundingClientRect();
+    const padRight = parseFloat(getComputedStyle(workspace).paddingRight) || 0;
+    const right = Math.max(16, document.documentElement.clientWidth - (rect.right - padRight));
+    el.editorPanel.style.setProperty("--drawer-right", `${right}px`);
+  }
+  window.addEventListener("resize", () => isEditorOpen() && placeDrawer());
 
   function openEditor(id, { returnFocus = null, scroll = true } = {}) {
     if (!state.blocks.some((b) => b.id === id)) return;
@@ -513,10 +525,14 @@ document.addEventListener("DOMContentLoaded", () => {
     if (returnFocus) returnFocusTo = returnFocus;
     if (!wasOpen) {
       renderEditor();
+      placeDrawer();
       el.editorPanel.inert = false;
       el.editorPanel.classList.add("open");
       document.body.classList.add("editing");
       el.editorBody.scrollTop = 0;
+      // Alinea la vista previa con el editor (ambos a 16 px del borde superior).
+      const top = workspace.getBoundingClientRect().top;
+      if (desktopMq.matches && top > 16) window.scrollTo({ top: window.scrollY + top - 16, behavior: "smooth" });
     }
     // El foco va al título (no a un campo) para no abrir el teclado en móvil.
     requestAnimationFrame(() => el.editorTitle.focus({ preventScroll: true }));
@@ -534,6 +550,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function setExpanded(on) {
     el.editorPanel.classList.toggle("wide", on);
+    document.body.classList.toggle("editor-wide", on);
     el.drawerExpand.setAttribute("aria-pressed", String(on));
     el.drawerExpand.title = on ? "Reducir editor" : "Ampliar editor";
     el.drawerExpand.setAttribute("aria-label", el.drawerExpand.title);
