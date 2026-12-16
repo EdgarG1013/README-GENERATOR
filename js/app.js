@@ -583,6 +583,8 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!block || block.type === "custom") return;
     pushHistory();
     const text = blockMarkdown(block, mdCtx());
+    // Guarda la sección original para poder volver al editor visual.
+    block.origin = { type: block.type, data: JSON.parse(JSON.stringify(block.data)), text };
     block.type = "custom";
     block.data = { text };
     previewCache.delete(block.id);
@@ -590,6 +592,44 @@ document.addEventListener("DOMContentLoaded", () => {
     renderAll();
     save();
     showToast("Ahora puedes editar el Markdown a mano", undoAction);
+  }
+
+  const originIntact = (block) => (block.data.text || "").trim() === (block.origin?.text || "").trim();
+
+  function revertConversion(id) {
+    const block = state.blocks.find((b) => b.id === id);
+    if (!block?.origin || !BLOCKS[block.origin.type]) return;
+    pushHistory();
+    const { type, data } = block.origin;
+    block.type = type;
+    block.data = data;
+    delete block.origin;
+    previewCache.delete(block.id);
+    markEdited();
+    renderAll();
+    save();
+    showToast(`Sección restaurada como «${BLOCKS[type].label}»`, undoAction);
+  }
+
+  function revertBanner(block) {
+    const label = BLOCKS[block.origin.type].label;
+    const text = h("span", { class: "revert-text" });
+    const box = h("div", { class: "notice revert-notice" },
+      h("span", { class: "block-icon", html: svg(block.origin.type, 15) }),
+      text,
+      h("button", { type: "button", class: "btn ghost small", onclick: () => revertConversion(block.id) }, h("span", { html: svg("refresh", 14) }), `Volver a ${label}`),
+    );
+    box.update = () => {
+      const intact = originIntact(block);
+      box.classList.toggle("warn", !intact);
+      text.replaceChildren(
+        intact
+          ? h("span", null, "Convertida desde ", h("b", null, label), ". Sin cambios: puedes volver sin perder nada.")
+          : h("span", null, "Editaste el Markdown. Volver a ", h("b", null, label), " descarta esos cambios."),
+      );
+    };
+    box.update();
+    return box;
   }
 
   // ---------- Menú «Añadir sección» ----------
@@ -679,6 +719,7 @@ document.addEventListener("DOMContentLoaded", () => {
       username: state.username.trim(),
       commit: () => {
         markEdited();
+        el.editorBody.querySelector(".revert-notice")?.update();
         updateSummary(block);
         schedulePreview();
         save();
@@ -700,6 +741,9 @@ document.addEventListener("DOMContentLoaded", () => {
       iconButton("down", "Mover abajo", () => moveBlock(block.id, 1), index === state.blocks.length - 1 ? "is-disabled" : ""),
       iconButton("duplicate", "Duplicar sección", () => duplicateBlock(block.id)),
       block.type !== "custom" && block.type !== "divider" ? iconButton("code", "Convertir en Markdown editable", () => convertToMarkdown(block.id)) : null,
+      block.type === "custom" && block.origin && BLOCKS[block.origin.type]
+        ? iconButton("refresh", `Volver a ${BLOCKS[block.origin.type].label}`, () => revertConversion(block.id))
+        : null,
       h("span", { class: "spacer" }),
       iconButton(block.hidden ? "eyeOff" : "eye", block.hidden ? "Mostrar sección" : "Ocultar sección", () => {
         toggleHidden(block.id);
@@ -726,6 +770,7 @@ document.addEventListener("DOMContentLoaded", () => {
     el.editorIcon.innerHTML = svg(block.type, 18);
     const nodes = BLOCKS[block.type].editor(block.data, editorCtx(block)).filter(Boolean);
     el.editorBody.replaceChildren(...nodes);
+    if (block.type === "custom" && block.origin && BLOCKS[block.origin.type]) el.editorBody.prepend(revertBanner(block));
     if (block.hidden) el.editorBody.prepend(h("div", { class: "notice" }, "Esta sección está oculta y no se incluirá en el README."));
     el.editorBody.scrollTop = keepScroll ? scrollTop : 0;
     if (focusedIndex >= 0) el.editorBody.querySelectorAll("input, textarea")[focusedIndex]?.focus({ preventScroll: true });

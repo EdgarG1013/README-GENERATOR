@@ -738,6 +738,11 @@ body.editing .block-row.selected { border-color: var(--accent); }
   font-size: 12.5px; color: var(--text-dim);
 }
 .notice.warn { border-color: rgba(245, 196, 81, 0.35); background: var(--warn-soft); color: #f1d891; }
+.revert-notice { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; line-height: 1.45; }
+.revert-notice .revert-text { flex: 1 1 200px; min-width: 0; }
+.revert-notice b { color: var(--text); font-weight: 600; }
+.revert-notice.warn b { color: inherit; }
+.revert-notice .btn { flex: none; }
 
 /* Text inputs */
 .text-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
