@@ -40,6 +40,15 @@
     custom: '<rect x="1.5" y="3" width="13" height="10" rx="1.5"/><path d="M4 10.5v-5l2 2.4 2-2.4v5M11 5.5v5M9.5 9l1.5 1.5L12.5 9"/>',
     divider: '<path d="M2 8h12"/><path d="M5 4.5h6M5 11.5h6" opacity=".5"/>',
     sparkle: '<path d="M8 1.5l1.6 4.9 4.9 1.6-4.9 1.6L8 14.5l-1.6-4.9L1.5 8l4.9-1.6z"/>',
+    doc: '<path d="M6.5 4h7M6.5 8h7M6.5 12h4.5"/><circle cx="3" cy="4" r=".7"/><circle cx="3" cy="8" r=".7"/><circle cx="3" cy="12" r=".7"/>',
+    badge: '<rect x="1.5" y="5" width="13" height="6" rx="1.5"/><path d="M6.5 5v6"/>',
+    alignLeft: '<path d="M2.5 4h11M2.5 8h7M2.5 12h9"/>',
+    alignCenter: '<path d="M2.5 4h11M4.5 8h7M3.5 12h9"/>',
+    info: '<circle cx="8" cy="8" r="6.5"/><path d="M8 7.2v4M8 4.8v.01"/>',
+    bulb: '<path d="M5.5 11.5h5M6.3 14h3.4M8 1.8a4.4 4.4 0 0 0-2.6 8c.4.3.6.8.6 1.3v.4h4v-.4c0-.5.2-1 .6-1.3A4.4 4.4 0 0 0 8 1.8z"/>',
+    report: '<rect x="1.8" y="2" width="12.4" height="9.5" rx="1.5"/><path d="M5 11.5V14l3-2.5M8 4.8v3.2M8 9.6v.01"/>',
+    alert: '<path d="M8 1.8l6.5 11.4H1.5z"/><path d="M8 6.3v3.2M8 11.3v.01"/>',
+    stop: '<path d="M5.3 1.8h5.4l3.8 3.8v5.4l-3.8 3.8H5.3l-3.8-3.8V5.6z"/><path d="M8 5v3.5M8 10.8v.01"/>',
     refresh: '<path d="M13.5 3v3.5H10M2.5 13V9.5H6"/><path d="M3.3 6.5a5 5 0 0 1 9.4-.8M12.7 9.5a5 5 0 0 1-9.4.8"/>',
   };
 
@@ -190,17 +199,24 @@
     let dragging = null;
     let armed = null;
 
+    // Hijo directo de la lista que contiene el objetivo (admite listas anidadas).
+    const childOf = (target) => {
+      let n = target;
+      while (n && n.parentNode !== list) n = n.parentNode;
+      return n && n.dataset && n.dataset.sort !== undefined ? n : null;
+    };
+
     list.addEventListener("pointerdown", (e) => {
-      const item = e.target.closest("[data-sort]");
-      if (!item || item.parentNode !== list) return;
+      const item = childOf(e.target);
+      if (!item) return;
       const handle = item.querySelector("[data-handle]");
       armed = !handle || e.target.closest("[data-handle]") ? item : null;
       list.querySelectorAll(":scope > [data-sort]").forEach((it) => (it.draggable = it === armed));
     });
 
     list.addEventListener("dragstart", (e) => {
-      const item = e.target.closest("[data-sort]");
-      if (!item || item !== armed) return;
+      const item = childOf(e.target);
+      if (!item || item !== armed || e.target !== item) return;
       dragging = item;
       e.dataTransfer.effectAllowed = "move";
       e.dataTransfer.setData("text/plain", item.dataset.sort);
@@ -210,8 +226,8 @@
     list.addEventListener("dragover", (e) => {
       if (!dragging) return;
       e.preventDefault();
-      const over = e.target.closest("[data-sort]");
-      if (!over || over === dragging || over.parentNode !== list) return;
+      const over = childOf(e.target);
+      if (!over || over === dragging) return;
       const r = over.getBoundingClientRect();
       const after = axis === "x" ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
       list.insertBefore(dragging, after ? over.nextSibling : over);

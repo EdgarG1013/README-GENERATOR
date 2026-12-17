@@ -19,6 +19,7 @@
 | | |
 | --- | --- |
 | **Editor por secciones** | Encabezado, Sobre mí, Tecnologías, Estadísticas, Proyectos, Redes, Markdown libre y Separador. Reordénalas arrastrando, ocúltalas o duplícalas. |
+| **Sección «Bloques»** | Un editor por líneas al estilo de ClickUp o Notion: títulos, texto, listas con sublistas, tareas, citas, avisos de GitHub, código, desplegables, imágenes, íconos, insignias y separadores. Pulsa `/` para insertar, arrastra ⋮⋮ para mover una línea o usa atajos de Markdown (`#`, `-`, `1.`, `>`, ` ``` `). |
 | **Editor flotante** | Un panel amplio que se abre desde ✏️ o al hacer clic en la vista previa, sin taparla. Se puede ampliar para textos largos y se cierra con `Esc`. En móvil es una hoja inferior. |
 | **Vista previa fiel a GitHub** | Renderizado en vivo dentro de un marco de GitHub, con tema claro y oscuro. Haz clic en cualquier parte para editarla. |
 | **Tarjetas de [readme/stats](https://github.com/EdgarG1013/README-STATS)** | Stats, lenguajes, racha y actividad con más de 100 temas, 6 idiomas y todas las opciones de la API. |
@@ -82,6 +83,7 @@ css/style.css     Sistema visual (heredado de readme/stats)
 js/ui.js          Helpers de interfaz: campos, listas ordenables, íconos
 js/icons.js       Catálogo de Dashboard Icons y selector
 js/blocks.js      Tipos de sección, generación de Markdown y plantillas
+js/doc.js         Sección «Bloques»: editor por líneas
 js/app.js         Estado, vista previa, perfil de GitHub y exportación
 js/zip.js         Escritor ZIP sin dependencias
 ```

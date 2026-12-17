@@ -886,5 +886,5 @@
     return tpl.blocks.map(([type, variant]) => createBlock(type, lang, ctx, variant));
   }
 
-  window.RG.blocks = { BLOCKS, TEMPLATES, T, DEFAULT_API, STATS_REPO, uid, esc, createBlock, fromTemplate, isPlaceholder };
+  window.RG.blocks = { BLOCKS, TEMPLATES, T, DEFAULT_API, STATS_REPO, uid, esc, createBlock, fromTemplate, isPlaceholder, helpers: { iconTag, iconChips, iconThumb } };
 })();

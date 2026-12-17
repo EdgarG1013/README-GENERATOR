@@ -181,6 +181,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  const ALERT_ICONS = { NOTE: "info", TIP: "bulb", IMPORTANT: "report", WARNING: "alert", CAUTION: "stop" };
+
   function postProcess(root) {
     const localToCdn = (src) => (src && src.startsWith("assets/icons/") ? icons.cdnUrlForFile(src.slice("assets/icons/".length)) : src);
 
@@ -200,6 +202,19 @@ document.addEventListener("DOMContentLoaded", () => {
       img.decoding = "async";
       img.addEventListener("error", () => img.classList.add("is-broken"));
       img.addEventListener("load", () => img.classList.remove("is-broken"));
+    });
+    // Alertas de GitHub: > [!NOTE], > [!TIP], > [!IMPORTANT], > [!WARNING], > [!CAUTION]
+    root.querySelectorAll("blockquote").forEach((bq) => {
+      const p = bq.firstElementChild;
+      const first = p?.tagName === "P" ? p.firstChild : null;
+      const m = first?.nodeType === 3 && first.textContent.match(/^\s*\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\]\s*/i);
+      if (!m) return;
+      const type = m[1].toUpperCase();
+      first.textContent = first.textContent.slice(m[0].length);
+      if (p.firstChild?.nodeName === "BR") p.firstChild.remove();
+      if (!p.textContent.trim() && !p.querySelector("img")) p.remove();
+      bq.classList.add("markdown-alert", `markdown-alert-${type.toLowerCase()}`);
+      bq.prepend(h("p", { class: "markdown-alert-title", html: `${svg(ALERT_ICONS[type], 16)}${type[0]}${type.slice(1).toLowerCase()}` }));
     });
     root.querySelectorAll("a[href]").forEach((a) => {
       a.target = "_blank";
@@ -323,6 +338,7 @@ document.addEventListener("DOMContentLoaded", () => {
     socials: '<i class="t-dots sm"><b></b><b></b><b></b><b></b></i>',
     custom: '<i class="t-line s"></i>',
     divider: '<i class="t-rule"></i>',
+    doc: '<i class="t-line"></i><i class="t-line s"></i>',
   };
 
   function renderTemplates() {
@@ -728,6 +744,8 @@ document.addEventListener("DOMContentLoaded", () => {
       getThemes,
       fetchRepos,
       toast: showToast,
+      checkpoint: pushHistory,
+      undoToast: (message) => showToast(message, undoAction),
     };
   }
 
