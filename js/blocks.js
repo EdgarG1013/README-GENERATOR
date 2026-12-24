@@ -593,7 +593,7 @@
               value: d.api,
               mono: true,
               placeholder: DEFAULT_API,
-              hint: h("span", null, "Por defecto usa tu despliegue de ", h("a", { href: STATS_REPO, target: "_blank", rel: "noopener" }, "README-STATS"), ". Cámbiala si lo despliegas en otro dominio."),
+              hint: h("span", null, "Por defecto usa", h("a", { href: STATS_REPO, target: "_blank", rel: "noopener" }, "README-STATS"), "."),
               onInput: (v) => ((d.api = v.trim() || DEFAULT_API), ctx.commit()),
               onBlur: () => ctx.refresh(),
             }),
